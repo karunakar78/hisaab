@@ -2,10 +2,39 @@ package com.hisaab.app.data.local.dao
 
 import androidx.room3.Dao
 import androidx.room3.Insert
+import androidx.room3.Query
 import com.hisaab.app.data.local.entity.TransactionEntity
+import com.hisaab.app.data.local.entity.TransactionType
+import kotlinx.coroutines.flow.Flow
+
+data class TransactionRow(
+    val id: Long,
+    val type: TransactionType,
+    val amountPaise: Long,
+    val date: Long,
+    val note: String,
+    val category: String,
+)
+
+data class Totals(val income: Long, val expense: Long)
 
 @Dao
 interface TransactionDao {
     @Insert
     suspend fun insert(transaction: TransactionEntity): Long
+
+    @Query(
+        """SELECT t.id, t.type, t.amountPaise, t.date, t.note, c.name AS category
+        FROM transactions t JOIN categories c ON c.id = t.categoryId
+        ORDER BY t.date DESC, t.createdAt DESC LIMIT :limit""",
+    )
+    fun observeRecent(limit: Int): Flow<List<TransactionRow>>
+
+    @Query(
+        """SELECT
+        COALESCE(SUM(CASE WHEN type = 'INCOME' THEN amountPaise END), 0) AS income,
+        COALESCE(SUM(CASE WHEN type = 'EXPENSE' THEN amountPaise END), 0) AS expense
+        FROM transactions WHERE date BETWEEN :from AND :to""",
+    )
+    fun observeTotals(from: Long, to: Long): Flow<Totals>
 }

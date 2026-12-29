@@ -1,0 +1,8 @@
+<resources>
+    <string name="this_month">This month</string>
+    <string name="all_time">All time</string>
+    <string name="net_balance">Net balance</string>
+    <string name="income">Income</string>
+    <string name="expense">Expenses</string>
+    <string name="recent">Recent transactions</string>
+</resources>
