@@ -14,22 +14,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.hisaab.app.data.local.entity.TransactionType
 import com.hisaab.app.ui.history.HistoryScreen
 import com.hisaab.app.ui.home.HomeScreen
 import com.hisaab.app.ui.people.PeopleScreen
 import com.hisaab.app.ui.reports.ReportsScreen
+import com.hisaab.app.ui.transaction.AddTransactionScreen
 
 @Composable
 fun HisaabApp() {
     var current by rememberSaveable { mutableStateOf(Tab.HOME) }
-    // Back from any other tab returns to Home.
-    val backStack = if (current == Tab.HOME) listOf(Tab.HOME) else listOf(Tab.HOME, current)
+    var adding by rememberSaveable { mutableStateOf<TransactionType?>(null) }
+    // Back closes the add screen first, then returns to Home.
+    val tabs: List<Any> = if (current == Tab.HOME) listOf(Tab.HOME) else listOf(Tab.HOME, current)
+    val backStack = tabs + listOfNotNull(adding)
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
+            if (adding == null) NavigationBar {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = tab == current,
@@ -44,14 +50,19 @@ fun HisaabApp() {
         NavDisplay(
             backStack = backStack,
             modifier = Modifier.padding(innerPadding),
-            onBack = { current = Tab.HOME },
-            entryProvider = { tab ->
-                NavEntry(tab) {
-                    when (tab) {
-                        Tab.HOME -> HomeScreen()
+            onBack = { if (adding != null) adding = null else current = Tab.HOME },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = { key ->
+                NavEntry(key) {
+                    when (key) {
+                        Tab.HOME -> HomeScreen(onAdd = { adding = it })
                         Tab.HISTORY -> HistoryScreen()
                         Tab.PEOPLE -> PeopleScreen()
                         Tab.REPORTS -> ReportsScreen()
+                        is TransactionType -> AddTransactionScreen(key, onDone = { adding = null })
                     }
                 }
             },

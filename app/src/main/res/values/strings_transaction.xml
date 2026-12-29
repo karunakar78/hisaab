@@ -1,0 +1,16 @@
+<resources>
+    <string name="add_expense">Add expense</string>
+    <string name="add_income">Add income</string>
+    <string name="amount">Amount (₹)</string>
+    <string name="category">Category</string>
+    <string name="payment_method">Payment method (optional)</string>
+    <string name="note">Note (optional)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="discard_title">Discard this entry?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="error_amount">Enter an amount above zero, with up to 2 decimals</string>
+    <string name="error_category">Choose a category</string>
+</resources>
