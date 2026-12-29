@@ -4,11 +4,20 @@ import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import com.hisaab.app.data.local.dao.CategoryDao
 import com.hisaab.app.data.local.dao.PaymentMethodDao
+import com.hisaab.app.data.local.entity.BudgetEntity
 import com.hisaab.app.data.local.entity.CategoryEntity
+import com.hisaab.app.data.local.entity.LedgerEntryEntity
+import com.hisaab.app.data.local.entity.LedgerPaymentEntity
+import com.hisaab.app.data.local.entity.PersonEntity
+import com.hisaab.app.data.local.entity.TransactionEntity
 import com.hisaab.app.data.local.entity.PaymentMethodEntity
 
 @Database(
-    entities = [CategoryEntity::class, PaymentMethodEntity::class],
+    entities = [
+        CategoryEntity::class, PaymentMethodEntity::class, TransactionEntity::class,
+        PersonEntity::class, LedgerEntryEntity::class, LedgerPaymentEntity::class,
+        BudgetEntity::class,
+    ],
     version = 1,
 )
 abstract class HisaabDatabase : RoomDatabase() {
