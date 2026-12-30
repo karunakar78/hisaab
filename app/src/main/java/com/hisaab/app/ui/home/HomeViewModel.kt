@@ -12,10 +12,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class HomeViewModel @Inject constructor(db: HisaabDatabase) : ViewModel() {
+class HomeViewModel @Inject constructor(private val db: HisaabDatabase) : ViewModel() {
     private val sharing = SharingStarted.WhileSubscribed(5000)
     val allTime = MutableStateFlow(false)
 
@@ -28,4 +29,8 @@ class HomeViewModel @Inject constructor(db: HisaabDatabase) : ViewModel() {
 
     val recent = db.transactionDao().observeRecent(5)
         .stateIn(viewModelScope, sharing, emptyList())
+
+    fun delete(id: Long) {
+        viewModelScope.launch { db.transactionDao().delete(id) }
+    }
 }

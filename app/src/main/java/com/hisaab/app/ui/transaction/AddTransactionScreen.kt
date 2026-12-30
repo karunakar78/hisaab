@@ -27,6 +27,7 @@ private const val DAY_MS = 86_400_000L
 @Composable
 fun AddTransactionScreen(
     type: TransactionType,
+    editId: Long?,
     onDone: () -> Unit,
     viewModel: AddTransactionViewModel = hiltViewModel(),
 ) {
@@ -37,7 +38,7 @@ fun AddTransactionScreen(
     val focus = remember { FocusRequester() }
     val leave = { if (viewModel.changed) confirmDiscard = true else onDone() }
 
-    LaunchedEffect(type) { viewModel.setType(type) }
+    LaunchedEffect(type, editId) { viewModel.start(type, editId) }
     LaunchedEffect(Unit) { focus.requestFocus() }
     LaunchedEffect(viewModel.saved) { if (viewModel.saved) onDone() }
     BackHandler(enabled = viewModel.changed && !viewModel.saved) { confirmDiscard = true }
@@ -48,7 +49,14 @@ fun AddTransactionScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            stringResource(if (type == TransactionType.EXPENSE) R.string.add_expense else R.string.add_income),
+            stringResource(
+                when {
+                    type == TransactionType.EXPENSE && editId == null -> R.string.add_expense
+                    type == TransactionType.EXPENSE -> R.string.edit_expense
+                    editId == null -> R.string.add_income
+                    else -> R.string.edit_income
+                },
+            ),
             style = MaterialTheme.typography.headlineMedium,
         )
         val amountError = viewModel.submitted && parseAmount(viewModel.amount) == null

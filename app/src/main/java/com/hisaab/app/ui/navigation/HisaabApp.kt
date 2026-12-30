@@ -29,6 +29,7 @@ import com.hisaab.app.ui.transaction.AddTransactionScreen
 fun HisaabApp() {
     var current by rememberSaveable { mutableStateOf(Tab.HOME) }
     var adding by rememberSaveable { mutableStateOf<TransactionType?>(null) }
+    var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     // Back closes the add screen first, then returns to Home.
     val tabs: List<Any> = if (current == Tab.HOME) listOf(Tab.HOME) else listOf(Tab.HOME, current)
     val backStack = tabs + listOfNotNull(adding)
@@ -50,7 +51,7 @@ fun HisaabApp() {
         NavDisplay(
             backStack = backStack,
             modifier = Modifier.padding(innerPadding),
-            onBack = { if (adding != null) adding = null else current = Tab.HOME },
+            onBack = { if (adding != null) { adding = null; editingId = null } else current = Tab.HOME },
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
@@ -58,11 +59,14 @@ fun HisaabApp() {
             entryProvider = { key ->
                 NavEntry(key) {
                     when (key) {
-                        Tab.HOME -> HomeScreen(onAdd = { adding = it })
+                        Tab.HOME -> HomeScreen(
+                            onAdd = { adding = it },
+                            onEdit = { id, type -> editingId = id; adding = type },
+                        )
                         Tab.HISTORY -> HistoryScreen()
                         Tab.PEOPLE -> PeopleScreen()
                         Tab.REPORTS -> ReportsScreen()
-                        is TransactionType -> AddTransactionScreen(key, onDone = { adding = null })
+                        is TransactionType -> AddTransactionScreen(key, editingId, onDone = { adding = null; editingId = null })
                     }
                 }
             },

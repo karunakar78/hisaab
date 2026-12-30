@@ -3,6 +3,7 @@ package com.hisaab.app.data.local.dao
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Update
 import com.hisaab.app.data.local.entity.TransactionEntity
 import com.hisaab.app.data.local.entity.TransactionType
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +15,7 @@ data class TransactionRow(
     val date: Long,
     val note: String,
     val category: String,
+    val paymentMethod: String?,
 )
 
 data class Totals(val income: Long, val expense: Long)
@@ -23,9 +25,21 @@ interface TransactionDao {
     @Insert
     suspend fun insert(transaction: TransactionEntity): Long
 
+    @Update
+    suspend fun update(transaction: TransactionEntity)
+
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    suspend fun find(id: Long): TransactionEntity?
+
+    @Query("DELETE FROM transactions WHERE id = :id")
+    suspend fun delete(id: Long)
+
     @Query(
-        """SELECT t.id, t.type, t.amountPaise, t.date, t.note, c.name AS category
-        FROM transactions t JOIN categories c ON c.id = t.categoryId
+        """SELECT t.id, t.type, t.amountPaise, t.date, t.note,
+        c.name AS category, p.name AS paymentMethod
+        FROM transactions t
+        JOIN categories c ON c.id = t.categoryId
+        LEFT JOIN payment_methods p ON p.id = t.paymentMethodId
         ORDER BY t.date DESC, t.createdAt DESC LIMIT :limit""",
     )
     fun observeRecent(limit: Int): Flow<List<TransactionRow>>

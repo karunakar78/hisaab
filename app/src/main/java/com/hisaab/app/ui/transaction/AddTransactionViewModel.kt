@@ -9,6 +9,7 @@ import com.hisaab.app.data.local.entity.TransactionType
 import com.hisaab.app.data.repository.TransactionRepository
 import com.hisaab.app.domain.parseAmount
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.math.BigDecimal
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +19,14 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+private data class Form(
+    val amount: String,
+    val categoryId: Long?,
+    val methodId: Long?,
+    val date: LocalDate,
+    val note: String,
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -43,11 +52,33 @@ class AddTransactionViewModel @Inject constructor(
     var saved by mutableStateOf(false)
         private set
 
-    val changed get() = amount.isNotBlank() || categoryId != null || methodId != null ||
-        note.isNotBlank() || date != LocalDate.now()
+    private var editId: Long? = null
+    private var original = current()
 
-    fun setType(value: TransactionType) {
+    private fun current() = Form(amount, categoryId, methodId, date, note)
+
+    val changed get() = current() != original
+
+    fun start(value: TransactionType, id: Long?) {
+        if (type.value != null) return
         type.value = value
+        editId = id
+        if (id == null) return
+        saving = true // Stops Save until the old values have loaded.
+        viewModelScope.launch {
+            val old = repository.find(id)
+            if (old == null) {
+                saved = true
+                return@launch
+            }
+            amount = BigDecimal.valueOf(old.amountPaise, 2).toPlainString()
+            categoryId = old.categoryId
+            methodId = old.paymentMethodId
+            date = LocalDate.ofEpochDay(old.date)
+            note = old.note
+            original = current()
+            saving = false
+        }
     }
 
     fun save() {
@@ -58,7 +89,7 @@ class AddTransactionViewModel @Inject constructor(
         if (saving) return
         saving = true
         viewModelScope.launch {
-            repository.add(currentType, paise, category, methodId, date, note)
+            repository.save(editId, currentType, paise, category, methodId, date, note)
             saved = true
         }
     }

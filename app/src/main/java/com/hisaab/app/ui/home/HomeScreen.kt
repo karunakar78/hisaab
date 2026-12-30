@@ -1,17 +1,22 @@
 package com.hisaab.app.ui.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hisaab.app.R
+import com.hisaab.app.data.local.dao.TransactionRow
 import com.hisaab.app.data.local.entity.TransactionType
 import com.hisaab.app.domain.formatMoney
 import java.time.LocalDate
@@ -20,12 +25,14 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun HomeScreen(
     onAdd: (TransactionType) -> Unit,
+    onEdit: (Long, TransactionType) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val allTime by viewModel.allTime.collectAsStateWithLifecycle()
     val totals by viewModel.totals.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
     val dates = DateTimeFormatter.ofPattern("d MMM")
+    var selected by remember { mutableStateOf<TransactionRow?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -65,6 +72,7 @@ fun HomeScreen(
         items(recent, key = { it.id }) { row ->
             val income = row.type == TransactionType.INCOME
             ListItem(
+                modifier = Modifier.clickable { selected = row },
                 headlineContent = { Text(row.category) },
                 supportingContent = { Text(LocalDate.ofEpochDay(row.date).format(dates)) },
                 trailingContent = {
@@ -77,6 +85,15 @@ fun HomeScreen(
                 },
             )
         }
+    }
+
+    selected?.let { row ->
+        TransactionDialog(
+            row = row,
+            onEdit = { selected = null; onEdit(row.id, row.type) },
+            onDelete = { selected = null; viewModel.delete(row.id) },
+            onClose = { selected = null },
+        )
     }
 }
 

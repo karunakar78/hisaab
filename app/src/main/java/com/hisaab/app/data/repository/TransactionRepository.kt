@@ -11,7 +11,13 @@ class TransactionRepository @Inject constructor(private val db: HisaabDatabase) 
 
     fun paymentMethods() = db.paymentMethodDao().observeActive()
 
-    suspend fun add(
+    suspend fun find(id: Long) = db.transactionDao().find(id)
+
+    suspend fun delete(id: Long) = db.transactionDao().delete(id)
+
+    /** Inserts when id is null, otherwise updates that transaction. */
+    suspend fun save(
+        id: Long?,
         type: TransactionType,
         amountPaise: Long,
         categoryId: Long,
@@ -23,12 +29,13 @@ class TransactionRepository @Inject constructor(private val db: HisaabDatabase) 
         require(!date.isAfter(LocalDate.now()))
         require(note.length <= 200)
         val now = System.currentTimeMillis()
-        db.transactionDao().insert(
-            TransactionEntity(
-                type = type, amountPaise = amountPaise, categoryId = categoryId,
-                paymentMethodId = paymentMethodId, date = date.toEpochDay(),
-                note = note.trim(), createdAt = now, updatedAt = now,
-            ),
+        val old = id?.let { find(it) ?: return }
+        val entity = TransactionEntity(
+            id = old?.id ?: 0, type = old?.type ?: type, amountPaise = amountPaise,
+            categoryId = categoryId, paymentMethodId = paymentMethodId,
+            date = date.toEpochDay(), note = note.trim(),
+            createdAt = old?.createdAt ?: now, updatedAt = now,
         )
+        if (old == null) db.transactionDao().insert(entity) else db.transactionDao().update(entity)
     }
 }
