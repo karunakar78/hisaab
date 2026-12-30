@@ -9,6 +9,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -28,17 +29,32 @@ data class HistoryFilter(
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HistoryViewModel @Inject constructor(private val db: HisaabDatabase) : ViewModel() {
+    private val sharing = SharingStarted.WhileSubscribed(5000)
     val filter = MutableStateFlow(HistoryFilter())
 
     val rows = filter.flatMapLatest {
         db.transactionDao().observeHistory(
             it.query.trim(), it.type, it.categoryId, it.methodId, it.from, it.to, it.min, it.max,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    }.stateIn(viewModelScope, sharing, emptyList())
+
+    val categories = combine(
+        db.categoryDao().observeActive(TransactionType.EXPENSE),
+        db.categoryDao().observeActive(TransactionType.INCOME),
+    ) { expense, income -> expense + income }
+        .stateIn(viewModelScope, sharing, emptyList())
+
+    val methods = db.paymentMethodDao().observeActive()
+        .stateIn(viewModelScope, sharing, emptyList())
 
     fun search(text: String) = filter.update { it.copy(query = text) }
 
-    fun setType(type: TransactionType?) = filter.update { it.copy(type = type) }
+    // A category belongs to one type, so changing the type clears it.
+    fun setType(type: TransactionType?) = filter.update { it.copy(type = type, categoryId = null) }
+
+    fun apply(value: HistoryFilter) {
+        filter.value = value
+    }
 
     fun delete(id: Long) {
         viewModelScope.launch { db.transactionDao().delete(id) }

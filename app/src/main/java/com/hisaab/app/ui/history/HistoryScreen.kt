@@ -32,6 +32,9 @@ fun HistoryScreen(
     var query by rememberSaveable { mutableStateOf(viewModel.filter.value.query) }
     var selected by remember { mutableStateOf<TransactionRow?>(null) }
     var menu by remember { mutableStateOf(false) }
+    var showFilters by remember { mutableStateOf(false) }
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val methods by viewModel.methods.collectAsStateWithLifecycle()
     val dates = DateTimeFormatter.ofPattern("d MMM yyyy")
 
     LaunchedEffect(query) { viewModel.search(query) }
@@ -63,8 +66,16 @@ fun HistoryScreen(
                     )
                 }
             }
+            Row {
+                TextButton({ showFilters = true }) { Text(stringResource(R.string.filters)) }
+                if (filter != HistoryFilter()) {
+                    TextButton({ query = ""; viewModel.apply(HistoryFilter()) }) {
+                        Text(stringResource(R.string.clear_filters))
+                    }
+                }
+            }
             if (rows.isEmpty()) {
-                val filtered = query.isNotBlank() || filter.type != null
+                val filtered = filter != HistoryFilter()
                 Text(stringResource(if (filtered) R.string.no_match else R.string.empty_history))
             }
             LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
@@ -112,6 +123,16 @@ fun HistoryScreen(
                 )
             }
         }
+    }
+
+    if (showFilters) {
+        FilterSheet(
+            current = filter,
+            categories = categories,
+            methods = methods,
+            onApply = { viewModel.apply(it); showFilters = false },
+            onClose = { showFilters = false },
+        )
     }
 
     selected?.let { row ->

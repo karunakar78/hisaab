@@ -1,0 +1,12 @@
+<resources>
+    <string name="filters">Filters</string>
+    <string name="clear_filters">Clear</string>
+    <string name="from_date">From date</string>
+    <string name="to_date">To date</string>
+    <string name="method_filter">Payment method</string>
+    <string name="min_amount">Min amount</string>
+    <string name="max_amount">Max amount</string>
+    <string name="apply_filters">Apply</string>
+    <string name="error_dates">The From date is after the To date.</string>
+    <string name="error_range">Check the amounts. Min can’t be more than max.</string>
+</resources>
