@@ -45,6 +45,31 @@ interface TransactionDao {
     fun observeRecent(limit: Int): Flow<List<TransactionRow>>
 
     @Query(
+        """SELECT t.id, t.type, t.amountPaise, t.date, t.note,
+        c.name AS category, p.name AS paymentMethod
+        FROM transactions t
+        JOIN categories c ON c.id = t.categoryId
+        LEFT JOIN payment_methods p ON p.id = t.paymentMethodId
+        WHERE (:query = '' OR instr(lower(t.note), lower(:query)) > 0)
+        AND (:type IS NULL OR t.type = :type)
+        AND (:categoryId IS NULL OR t.categoryId = :categoryId)
+        AND (:methodId IS NULL OR t.paymentMethodId = :methodId)
+        AND t.date BETWEEN :from AND :to
+        AND t.amountPaise BETWEEN :min AND :max
+        ORDER BY t.date DESC, t.createdAt DESC""",
+    )
+    fun observeHistory(
+        query: String,
+        type: TransactionType?,
+        categoryId: Long?,
+        methodId: Long?,
+        from: Long,
+        to: Long,
+        min: Long,
+        max: Long,
+    ): Flow<List<TransactionRow>>
+
+    @Query(
         """SELECT
         COALESCE(SUM(CASE WHEN type = 'INCOME' THEN amountPaise END), 0) AS income,
         COALESCE(SUM(CASE WHEN type = 'EXPENSE' THEN amountPaise END), 0) AS expense

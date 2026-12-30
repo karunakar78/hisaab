@@ -63,7 +63,10 @@ fun HisaabApp() {
                             onAdd = { adding = it },
                             onEdit = { id, type -> editingId = id; adding = type },
                         )
-                        Tab.HISTORY -> HistoryScreen()
+                        Tab.HISTORY -> HistoryScreen(
+                            onAdd = { adding = it },
+                            onEdit = { id, type -> editingId = id; adding = type },
+                        )
                         Tab.PEOPLE -> PeopleScreen()
                         Tab.REPORTS -> ReportsScreen()
                         is TransactionType -> AddTransactionScreen(key, editingId, onDone = { adding = null; editingId = null })
