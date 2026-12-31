@@ -1,6 +1,9 @@
 package com.hisaab.app.data.local.dao
 
+import androidx.paging.PagingSource
 import androidx.room3.Dao
+import androidx.room3.DaoReturnTypeConverters
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Update
@@ -21,6 +24,7 @@ data class TransactionRow(
 data class Totals(val income: Long, val expense: Long)
 
 @Dao
+@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface TransactionDao {
     @Insert
     suspend fun insert(transaction: TransactionEntity): Long
@@ -58,7 +62,7 @@ interface TransactionDao {
         AND t.amountPaise BETWEEN :min AND :max
         ORDER BY t.date DESC, t.createdAt DESC""",
     )
-    fun observeHistory(
+    fun history(
         query: String,
         type: TransactionType?,
         categoryId: Long?,
@@ -67,7 +71,7 @@ interface TransactionDao {
         to: Long,
         min: Long,
         max: Long,
-    ): Flow<List<TransactionRow>>
+    ): PagingSource<Int, TransactionRow>
 
     @Query(
         """SELECT

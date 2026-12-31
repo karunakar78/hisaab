@@ -36,6 +36,8 @@ dependencies {
     implementation(libs.navigation3.runtime)
     implementation(libs.navigation3.ui)
     implementation(libs.room3.runtime)
+    implementation(libs.room3.paging)
+    implementation(libs.paging.compose)
     implementation(libs.sqlite.framework)
     ksp(libs.room3.compiler)
     implementation(libs.hilt.android)

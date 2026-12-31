@@ -2,6 +2,9 @@ package com.hisaab.app.ui.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
 import com.hisaab.app.data.local.HisaabDatabase
 import com.hisaab.app.data.local.entity.TransactionType
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,10 +36,12 @@ class HistoryViewModel @Inject constructor(private val db: HisaabDatabase) : Vie
     val filter = MutableStateFlow(HistoryFilter())
 
     val rows = filter.flatMapLatest {
-        db.transactionDao().observeHistory(
-            it.query.trim(), it.type, it.categoryId, it.methodId, it.from, it.to, it.min, it.max,
-        )
-    }.stateIn(viewModelScope, sharing, emptyList())
+        Pager(PagingConfig(pageSize = 30, enablePlaceholders = false)) {
+            db.transactionDao().history(
+                it.query.trim(), it.type, it.categoryId, it.methodId, it.from, it.to, it.min, it.max,
+            )
+        }.flow
+    }.cachedIn(viewModelScope)
 
     val categories = combine(
         db.categoryDao().observeActive(TransactionType.EXPENSE),

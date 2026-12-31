@@ -13,6 +13,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.hisaab.app.R
 import com.hisaab.app.data.local.dao.TransactionRow
 import com.hisaab.app.data.local.entity.TransactionType
@@ -28,7 +31,7 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val filter by viewModel.filter.collectAsStateWithLifecycle()
-    val rows by viewModel.rows.collectAsStateWithLifecycle()
+    val rows = viewModel.rows.collectAsLazyPagingItems()
     var query by rememberSaveable { mutableStateOf(viewModel.filter.value.query) }
     var selected by remember { mutableStateOf<TransactionRow?>(null) }
     var menu by remember { mutableStateOf(false) }
@@ -74,20 +77,21 @@ fun HistoryScreen(
                     }
                 }
             }
-            if (rows.isEmpty()) {
+            if (rows.loadState.refresh is LoadState.NotLoading && rows.itemCount == 0) {
                 val filtered = filter != HistoryFilter()
                 Text(stringResource(if (filtered) R.string.no_match else R.string.empty_history))
             }
             LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
-                rows.groupBy { it.date }.forEach { (date, dayRows) ->
-                    item(key = "day$date") {
-                        Text(
-                            LocalDate.ofEpochDay(date).format(dates),
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(top = 16.dp),
-                        )
-                    }
-                    items(dayRows, key = { it.id }) { row ->
+                items(count = rows.itemCount, key = rows.itemKey { it.id }) { index ->
+                    val row = rows[index] ?: return@items
+                    Column {
+                        if (index == 0 || rows.peek(index - 1)?.date != row.date) {
+                            Text(
+                                LocalDate.ofEpochDay(row.date).format(dates),
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(top = 16.dp),
+                            )
+                        }
                         val income = row.type == TransactionType.INCOME
                         val details = listOfNotNull(row.paymentMethod, row.note.ifBlank { null })
                         ListItem(
