@@ -15,6 +15,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -36,9 +37,12 @@ class AddTransactionViewModel @Inject constructor(
     private val type = MutableStateFlow<TransactionType?>(null)
     private val sharing = SharingStarted.WhileSubscribed(5000)
 
-    val categories = type.filterNotNull().flatMapLatest { repository.categories(it) }
+    private val keep = MutableStateFlow<Pair<Long?, Long?>>(null to null)
+    val categories = combine(type.filterNotNull(), keep) { t, k -> t to k.first }
+        .flatMapLatest { repository.selectableCategories(it.first, it.second) }
         .stateIn(viewModelScope, sharing, emptyList())
-    val methods = repository.paymentMethods().stateIn(viewModelScope, sharing, emptyList())
+    val methods = keep.flatMapLatest { repository.selectableMethods(it.second) }
+        .stateIn(viewModelScope, sharing, emptyList())
 
     var amount by mutableStateOf("")
     var categoryId by mutableStateOf<Long?>(null)
@@ -76,6 +80,7 @@ class AddTransactionViewModel @Inject constructor(
             methodId = old.paymentMethodId
             date = LocalDate.ofEpochDay(old.date)
             note = old.note
+            keep.value = old.categoryId to old.paymentMethodId
             original = current()
             saving = false
         }

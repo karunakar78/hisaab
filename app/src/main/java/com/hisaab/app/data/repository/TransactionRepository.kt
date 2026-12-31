@@ -11,6 +11,11 @@ class TransactionRepository @Inject constructor(private val db: HisaabDatabase) 
 
     fun paymentMethods() = db.paymentMethodDao().observeActive()
 
+    fun selectableCategories(type: TransactionType, keepId: Long?) =
+        db.categoryDao().observeSelectable(type, keepId)
+
+    fun selectableMethods(keepId: Long?) = db.paymentMethodDao().observeSelectable(keepId)
+
     suspend fun find(id: Long) = db.transactionDao().find(id)
 
     suspend fun delete(id: Long) = db.transactionDao().delete(id)

@@ -1,10 +1,6 @@
 package com.hisaab.app.data.local.dao
 
-import androidx.room3.Dao
-import androidx.room3.Insert
-import androidx.room3.OnConflictStrategy
-import androidx.room3.Query
-import androidx.room3.Update
+import androidx.room3.*
 import com.hisaab.app.data.local.entity.CategoryEntity
 import com.hisaab.app.data.local.entity.TransactionType
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +10,18 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE type = :type AND isArchived = 0 ORDER BY id")
     fun observeActive(type: TransactionType): Flow<List<CategoryEntity>>
 
+    @Query("SELECT * FROM categories WHERE type = :type AND (isArchived = 0 OR id = :keepId) ORDER BY id")
+    fun observeSelectable(type: TransactionType, keepId: Long?): Flow<List<CategoryEntity>>
+
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun findById(id: Long): CategoryEntity?
+
+    @Query("SELECT * FROM categories WHERE type = :type AND name = :name")
+    suspend fun findByName(type: TransactionType, name: String): CategoryEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE categoryId = :id")
+    suspend fun usage(id: Long): Int
+
     @Insert
     suspend fun insert(category: CategoryEntity): Long
 
@@ -22,4 +30,7 @@ interface CategoryDao {
 
     @Update
     suspend fun update(category: CategoryEntity)
+
+    @Delete
+    suspend fun delete(category: CategoryEntity)
 }

@@ -1,10 +1,6 @@
 package com.hisaab.app.data.local.dao
 
-import androidx.room3.Dao
-import androidx.room3.Insert
-import androidx.room3.OnConflictStrategy
-import androidx.room3.Query
-import androidx.room3.Update
+import androidx.room3.*
 import com.hisaab.app.data.local.entity.PaymentMethodEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -12,6 +8,18 @@ import kotlinx.coroutines.flow.Flow
 interface PaymentMethodDao {
     @Query("SELECT * FROM payment_methods WHERE isArchived = 0 ORDER BY id")
     fun observeActive(): Flow<List<PaymentMethodEntity>>
+
+    @Query("SELECT * FROM payment_methods WHERE isArchived = 0 OR id = :keepId ORDER BY id")
+    fun observeSelectable(keepId: Long?): Flow<List<PaymentMethodEntity>>
+
+    @Query("SELECT * FROM payment_methods WHERE id = :id")
+    suspend fun findById(id: Long): PaymentMethodEntity?
+
+    @Query("SELECT * FROM payment_methods WHERE name = :name")
+    suspend fun findByName(name: String): PaymentMethodEntity?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE paymentMethodId = :id")
+    suspend fun usage(id: Long): Int
 
     @Insert
     suspend fun insert(method: PaymentMethodEntity): Long
@@ -21,4 +29,7 @@ interface PaymentMethodDao {
 
     @Update
     suspend fun update(method: PaymentMethodEntity)
+
+    @Delete
+    suspend fun delete(method: PaymentMethodEntity)
 }

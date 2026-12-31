@@ -10,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -26,6 +28,7 @@ import java.time.format.DateTimeFormatter
 fun HomeScreen(
     onAdd: (TransactionType) -> Unit,
     onEdit: (Long, TransactionType) -> Unit,
+    onSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val allTime by viewModel.allTime.collectAsStateWithLifecycle()
@@ -39,7 +42,15 @@ fun HomeScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { Text(stringResource(R.string.tab_home), style = MaterialTheme.typography.headlineMedium) }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.tab_home), Modifier.weight(1f),
+                    style = MaterialTheme.typography.headlineMedium)
+                IconButton(onSettings) {
+                    Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings))
+                }
+            }
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(!allTime, { viewModel.allTime.value = false },

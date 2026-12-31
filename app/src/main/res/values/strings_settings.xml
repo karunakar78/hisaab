@@ -1,0 +1,13 @@
+<resources>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="expense_categories">Expense categories</string>
+    <string name="income_categories">Income categories</string>
+    <string name="payment_methods">Payment methods</string>
+    <string name="rename">Rename</string>
+    <string name="add_new">Add new</string>
+    <string name="name_label">Name</string>
+    <string name="name_taken">That name already exists.</string>
+    <string name="delete_name">Delete %1$s?</string>
+    <string name="delete_list_message">Old records keep it. New entries can’t use it.</string>
+</resources>
