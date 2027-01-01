@@ -1,0 +1,17 @@
+<resources>
+    <string name="person">Person</string>
+    <string name="contact">Contact (optional)</string>
+    <string name="add_person">Add person</string>
+    <string name="owed_to_you">Owed to you: %1$s</string>
+    <string name="you_owe">You owe: %1$s</string>
+    <string name="inactive">Inactive</string>
+    <string name="lent">Lent</string>
+    <string name="borrowed">Borrowed</string>
+    <string name="received">Received</string>
+    <string name="paid_back">Paid back</string>
+    <string name="deactivate">Deactivate</string>
+    <string name="reactivate">Reactivate</string>
+    <string name="delete_record">Delete this record?</string>
+    <string name="error_balance">This would make the balance negative on some date. Check the amount, date or payments.</string>
+    <string name="error_unsettled">Settle both balances before deactivating.</string>
+</resources>

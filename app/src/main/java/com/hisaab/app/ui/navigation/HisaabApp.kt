@@ -22,6 +22,7 @@ import com.hisaab.app.data.local.entity.TransactionType
 import com.hisaab.app.ui.history.HistoryScreen
 import com.hisaab.app.ui.home.HomeScreen
 import com.hisaab.app.ui.people.PeopleScreen
+import com.hisaab.app.ui.people.PersonScreen
 import com.hisaab.app.ui.reports.ReportsScreen
 import com.hisaab.app.ui.settings.SettingsScreen
 import com.hisaab.app.ui.transaction.AddTransactionScreen
@@ -31,16 +32,17 @@ private const val SETTINGS = "settings"
 @Composable
 fun HisaabApp() {
     var settings by rememberSaveable { mutableStateOf(false) }
+    var personId by rememberSaveable { mutableStateOf<Long?>(null) }
     var current by rememberSaveable { mutableStateOf(Tab.HOME) }
     var adding by rememberSaveable { mutableStateOf<TransactionType?>(null) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     // Back closes the add screen first, then returns to Home.
     val tabs: List<Any> = if (current == Tab.HOME) listOf(Tab.HOME) else listOf(Tab.HOME, current)
-    val backStack = tabs + listOfNotNull(SETTINGS.takeIf { settings }, adding)
+    val backStack = tabs + listOfNotNull(SETTINGS.takeIf { settings }, personId, adding)
 
     Scaffold(
         bottomBar = {
-            if (adding == null && !settings) NavigationBar {
+            if (adding == null && !settings && personId == null) NavigationBar {
                 Tab.entries.forEach { tab ->
                     NavigationBarItem(
                         selected = tab == current,
@@ -57,6 +59,7 @@ fun HisaabApp() {
             modifier = Modifier.padding(innerPadding),
             onBack = { if (adding != null) { adding = null; editingId = null }
                 else if (settings) settings = false
+                else if (personId != null) personId = null
                 else current = Tab.HOME },
             entryDecorators = listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
@@ -74,8 +77,9 @@ fun HisaabApp() {
                             onAdd = { adding = it },
                             onEdit = { id, type -> editingId = id; adding = type },
                         )
-                        Tab.PEOPLE -> PeopleScreen()
+                        Tab.PEOPLE -> PeopleScreen(onOpen = { personId = it })
                         Tab.REPORTS -> ReportsScreen()
+                        is Long -> PersonScreen(key, onBack = { personId = null })
                         SETTINGS -> SettingsScreen(onBack = { settings = false })
                         is TransactionType -> AddTransactionScreen(key, editingId, onDone = { adding = null; editingId = null })
                     }
