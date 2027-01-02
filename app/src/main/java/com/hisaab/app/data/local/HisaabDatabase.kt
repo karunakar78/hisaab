@@ -2,6 +2,7 @@ package com.hisaab.app.data.local
 
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
+import com.hisaab.app.data.local.dao.BackupDao
 import com.hisaab.app.data.local.dao.BudgetDao
 import com.hisaab.app.data.local.dao.CategoryDao
 import com.hisaab.app.data.local.dao.LedgerDao
@@ -29,6 +30,7 @@ abstract class HisaabDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun paymentMethodDao(): PaymentMethodDao
     abstract fun transactionDao(): TransactionDao
+    abstract fun backupDao(): BackupDao
     abstract fun reportDao(): ReportDao
     abstract fun budgetDao(): BudgetDao
     abstract fun peopleDao(): PeopleDao

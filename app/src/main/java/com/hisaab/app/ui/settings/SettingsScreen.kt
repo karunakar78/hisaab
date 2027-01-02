@@ -31,6 +31,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         }
         item { PreferencesSection() }
         item { BudgetCard() }
+        item { BackupSection() }
         item {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
