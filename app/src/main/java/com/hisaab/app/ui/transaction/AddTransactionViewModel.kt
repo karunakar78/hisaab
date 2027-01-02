@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hisaab.app.data.local.entity.TransactionType
+import com.hisaab.app.data.repository.BudgetRepository
 import com.hisaab.app.data.repository.TransactionRepository
 import com.hisaab.app.domain.parseAmount
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,6 +34,7 @@ private data class Form(
 @HiltViewModel
 class AddTransactionViewModel @Inject constructor(
     private val repository: TransactionRepository,
+    private val budget: BudgetRepository,
 ) : ViewModel() {
     private val type = MutableStateFlow<TransactionType?>(null)
     private val sharing = SharingStarted.WhileSubscribed(5000)
@@ -54,6 +56,9 @@ class AddTransactionViewModel @Inject constructor(
     var saving by mutableStateOf(false)
         private set
     var saved by mutableStateOf(false)
+        private set
+
+    var warning by mutableStateOf<Int?>(null)
         private set
 
     private var editId: Long? = null
@@ -94,7 +99,10 @@ class AddTransactionViewModel @Inject constructor(
         if (saving) return
         saving = true
         viewModelScope.launch {
+            val before = budget.level()
             repository.save(editId, currentType, paise, category, methodId, date, note)
+            val after = budget.level()
+            if (after > before) warning = after
             saved = true
         }
     }

@@ -21,6 +21,7 @@ import com.hisaab.app.R
 import com.hisaab.app.data.local.dao.TransactionRow
 import com.hisaab.app.data.local.entity.TransactionType
 import com.hisaab.app.domain.formatMoney
+import com.hisaab.app.ui.budget.BudgetCard
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -68,6 +69,7 @@ fun HomeScreen(
         }
         item { AmountRow(stringResource(R.string.income), formatMoney(totals.income)) }
         item { AmountRow(stringResource(R.string.expense), formatMoney(totals.expense)) }
+        item { BudgetCard() }
         item {
             Button({ onAdd(TransactionType.EXPENSE) }, Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.add_expense))

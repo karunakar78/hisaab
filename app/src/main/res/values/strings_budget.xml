@@ -1,0 +1,9 @@
+<resources>
+    <string name="set_budget">Set budget</string>
+    <string name="change_budget">Change budget</string>
+    <string name="budget_title">Budget for this month</string>
+    <string name="budget_used">Budget: %1$s of %2$s spent</string>
+    <string name="budget_left">%1$s remaining · %2$s%% used</string>
+    <string name="budget_near">You’ve used 80% of this month’s budget.</string>
+    <string name="budget_over">You’ve reached this month’s budget.</string>
+</resources>

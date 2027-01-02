@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hisaab.app.R
 import com.hisaab.app.data.repository.ListKind
 import com.hisaab.app.data.repository.NamedItem
+import com.hisaab.app.ui.budget.BudgetCard
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -26,6 +27,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         TextButton(onBack) { Text(stringResource(R.string.back)) }
         Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium)
+        BudgetCard()
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 ListKind.EXPENSE to R.string.expense_categories,

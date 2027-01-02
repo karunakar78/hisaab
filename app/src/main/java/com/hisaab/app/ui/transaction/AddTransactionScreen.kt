@@ -1,5 +1,6 @@
 package com.hisaab.app.ui.transaction
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -10,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -40,7 +42,16 @@ fun AddTransactionScreen(
 
     LaunchedEffect(type, editId) { viewModel.start(type, editId) }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    LaunchedEffect(viewModel.saved) { if (viewModel.saved) onDone() }
+    val context = LocalContext.current
+    val warningText = viewModel.warning?.let {
+        stringResource(if (it == 100) R.string.budget_over else R.string.budget_near)
+    }
+    LaunchedEffect(viewModel.saved) {
+        if (viewModel.saved) {
+            warningText?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+            onDone()
+        }
+    }
     BackHandler(enabled = viewModel.changed && !viewModel.saved) { confirmDiscard = true }
 
     Column(
