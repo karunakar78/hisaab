@@ -1,0 +1,10 @@
+<resources>
+    <string name="previous">Previous</string>
+    <string name="next">Next</string>
+    <string name="by_category">Expenses by category</string>
+    <string name="no_expenses">No expenses this month.</string>
+    <string name="trend">Six-month expense trend</string>
+    <string name="money_pending">Money pending now</string>
+    <string name="total_receivable">Owed to you</string>
+    <string name="total_payable">You owe</string>
+</resources>

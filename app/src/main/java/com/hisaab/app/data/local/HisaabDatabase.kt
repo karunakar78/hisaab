@@ -6,6 +6,7 @@ import com.hisaab.app.data.local.dao.BudgetDao
 import com.hisaab.app.data.local.dao.CategoryDao
 import com.hisaab.app.data.local.dao.LedgerDao
 import com.hisaab.app.data.local.dao.PeopleDao
+import com.hisaab.app.data.local.dao.ReportDao
 import com.hisaab.app.data.local.dao.PaymentMethodDao
 import com.hisaab.app.data.local.dao.TransactionDao
 import com.hisaab.app.data.local.entity.BudgetEntity
@@ -28,6 +29,7 @@ abstract class HisaabDatabase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun paymentMethodDao(): PaymentMethodDao
     abstract fun transactionDao(): TransactionDao
+    abstract fun reportDao(): ReportDao
     abstract fun budgetDao(): BudgetDao
     abstract fun peopleDao(): PeopleDao
     abstract fun ledgerDao(): LedgerDao
