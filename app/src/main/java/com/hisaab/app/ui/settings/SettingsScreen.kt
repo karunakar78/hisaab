@@ -24,32 +24,38 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
     var adding by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<NamedItem?>(null) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        TextButton(onBack) { Text(stringResource(R.string.back)) }
-        Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium)
-        BudgetCard()
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                ListKind.EXPENSE to R.string.expense_categories,
-                ListKind.INCOME to R.string.income_categories,
-                ListKind.METHOD to R.string.payment_methods,
-            ).forEach { (value, label) ->
-                FilterChip(kind == value, { viewModel.kind.value = value }, { Text(stringResource(label)) })
-            }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+        item {
+            TextButton(onBack) { Text(stringResource(R.string.back)) }
+            Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium)
         }
-        LazyColumn(Modifier.weight(1f)) {
-            items(items, key = { it.id }) { item ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Text(item.name, Modifier.weight(1f).padding(top = 12.dp))
-                    if (!item.builtin) {
-                        TextButton({ editing = item }) { Text(stringResource(R.string.rename)) }
-                        TextButton({ deleting = item }) { Text(stringResource(R.string.delete)) }
-                    }
+        item { PreferencesSection() }
+        item { BudgetCard() }
+        item {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    ListKind.EXPENSE to R.string.expense_categories,
+                    ListKind.INCOME to R.string.income_categories,
+                    ListKind.METHOD to R.string.payment_methods,
+                ).forEach { (value, label) ->
+                    FilterChip(kind == value, { viewModel.kind.value = value },
+                        { Text(stringResource(label)) })
                 }
-                HorizontalDivider()
             }
         }
-        Button({ adding = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_new)) }
+        items(items, key = { it.id }) { item ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text(item.name, Modifier.weight(1f).padding(top = 12.dp))
+                if (!item.builtin) {
+                    TextButton({ editing = item }) { Text(stringResource(R.string.rename)) }
+                    TextButton({ deleting = item }) { Text(stringResource(R.string.delete)) }
+                }
+            }
+            HorizontalDivider()
+        }
+        item {
+            Button({ adding = true }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.add_new)) }
+        }
     }
 
     if (adding || editing != null) {
